@@ -60,7 +60,7 @@ Họ tên đầy đủ và MSSV của mọi thành viên. Vai được chia theo
 - `env.step(action) -> state, obs, done, info` — **chỉ dùng nếu task multi-turn**; single-turn thì bỏ.
 - `verify(task, response) -> {"verdict": "PASS" | "FAIL", "reason": str}`; `response` là chuỗi (single-turn) hoặc list step (multi-turn).
 - `reason` lấy từ **bảng mã lý do cố định** do Đức chốt ở 0–15' (bảng ở mục Verifier phía trên: `OK`, `EMPTY`, `PARSE_ERROR`, `MULTIPLE_ANSWERS`, `INVALID_NAMES`, `CONSTRAINT_VIOLATED`), kèm chi tiết sau dấu `:` (ví dụ `CONSTRAINT_VIOLATED: A must be left of C`). Pipeline đếm theo mã, nên không đổi tên mã giữa chừng.
-- Định dạng lưu: JSONL, mỗi dòng một lượt: `task_id`, `seed`, `sample_idx`, `prompt`, `model`, `temperature`, `response`, `verdict`, `reason`, `verifier_version`.
+- Định dạng lưu: JSONL, mỗi dòng một lượt: `task_id`, `seed`, `n`, `m`, `sample_idx`, `prompt`, `model`, `temperature`, `response`, `verdict`, `reason`, `verifier_version`. Khi chấm lại từ `raw.jsonl`, dựng lại đề bằng `env.reset(seed, n, m)` với `n`, `m` **của chính dòng đó** (không dùng mặc định hay `config.json`), để đổi config không làm sai số liệu cũ.
 
 **Hiệp không chờ env/verifier:** ở 15–45' viết pipeline dựa trên stub đúng contract (`reset` trả đề giả, `verify` luôn `FAIL: STUB`), đến 45' chỉ cần thay import bằng code thật.
 
@@ -72,7 +72,7 @@ src/verifier.py         # verify(task, response), VERSION
 src/generate.py         # gọi model, ghi data/raw.jsonl (chưa chấm)
 src/filter_and_stats.py # chấm lại raw bằng verifier hiện tại → kept/rejected + in bảng số liệu
 tests/test_verifier_redteam.py
-config.json             # model, temperature, seed_start, N, k, max_tokens — mọi script đọc từ đây
+config.json             # model, temperature, seed_start, N, k, n, m, max_tokens — mọi script đọc từ đây
 requirements.txt
 run_all.py              # chạy: kiểm env → generate → filter_and_stats
 data/raw.jsonl, data/dataset_kept.jsonl, data/dataset_rejected_samples.jsonl, data/stats.md
