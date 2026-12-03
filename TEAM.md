@@ -131,7 +131,7 @@ Mỗi thành viên cập nhật kết quả thực tế (không bịa số liệ
 - Lời giải tham chiếu & kiểm tra tính giải được: `reference_solution(task)` brute-force mọi hoán vị. `python -m src.env --check-seeds` trên seed 0..199 với `(n, m)` = (5,5), (4,4), (6,6), (7,7): **mọi seed tất định, giải được, lời giải tham chiếu thoả mọi ràng buộc**. Với (5,5), số nghiệm mỗi đề từ 1 đến 38 (18/200 đề có đúng 1 nghiệm).
 - Hàm dùng chung cho verifier: `first_violation(task, order)` trả ràng buộc đầu tiên bị vi phạm (hoặc `None`). Đức có thể import để làm bước `CONSTRAINT_VIOLATED`; phần parse `Answer:` và kiểm hoán vị vẫn là việc của verifier.
 - Điều chỉnh độ khó sau khi chạy thử 10 task mẫu: 5 lần chạy thử với SmolLM2-360M (lưu ở `data/pilots/`). Không giới hạn đầu ra thì model gần như không ra đáp án hợp lệ (0–2/40 PASS); có giới hạn đầu ra: `m=3` → 8/40, `m=2` → 15/40. Chốt `m=2`. Prompt đổi ví dụ định dạng sang tên ngoài đề (Q, X, M…) vì model chép nguyên chỗ giữ chỗ `<seat 1>`.
-- Mục Task, vì sao đáng làm và Giới hạn: đã đưa vào [README.md](README.md) (nháp gốc: [docs/readme_task_section.md](docs/readme_task_section.md)).
+- Mục Task, vì sao đáng làm và Giới hạn: đã đưa vào [README.md](README.md).
 - AI coding assistant (nếu có dùng): Claude Code (viết `src/env.py`, `tests/test_env.py`, nháp README).
 
 ### Bằng chứng
@@ -178,7 +178,7 @@ Mỗi thành viên cập nhật kết quả thực tế (không bịa số liệ
 - Pipeline lưu raw JSONL, chấm lại bằng verifier hiện tại, lọc trùng trong cùng task, lưu tối đa ba ví dụ mỗi lý do loại và sinh `data/stats.md`. Có tùy chọn so sánh hai phiên bản verifier trên cùng dữ liệu.
 - Kết quả: 54/200 lượt PASS (27.0%; đoán ngẫu nhiên 23.2%), 44 mẫu giữ sau dedupe, 146 lượt sai ràng buộc và 10 bản trùng. Có 1 task toàn PASS, 21 task toàn FAIL và 28 task có cả hai. (Bản trước sinh bằng bộ sinh đề ban đầu, không phải `env.py`, nên đã sinh lại.)
 - README mô tả giới hạn của việc chỉ chấm cách xếp cuối cùng và lọc trùng theo văn bản.
-- AI coding assistant: Codex hỗ trợ viết pipeline, tạo bộ sinh đề ban đầu, chạy model, tích hợp environment và verifier của nhóm, kiểm thử và soạn báo cáo.
+- AI coding assistant: Codex hỗ trợ viết pipeline, tạo bộ sinh đề ban đầu, chạy model, tích hợp environment và verifier của nhóm, kiểm thử và soạn báo cáo. Claude Code sinh lại dataset chính thức từ `src/env.py` (commit `2a1fc89`), thêm mốc đoán ngẫu nhiên vào `stats.md` và cập nhật README.
 
 ### Bằng chứng
 

@@ -6,6 +6,8 @@
 
 Model xếp năm người A–E vào ghế 1–5 theo `m` ràng buộc (ngồi ghế i, không ngồi ghế i, bên trái, ngồi cạnh, không ngồi cạnh, ở đầu hàng) và trả dạng `Answer: B, D, A, C, E`. [`src/env.py`](src/env.py) sinh một cách xếp ẩn từ `seed` rồi rút ràng buộc đúng với nó, nên đề nào cũng có nghiệm. Một đề thường có nhiều nghiệm, nên verifier chấm theo ràng buộc chứ không so với một đáp án cố định.
 
+**Vì sao đáng làm:** task luyện suy luận thoả ràng buộc nhiều bước, loại kỹ năng model nhỏ hay sai. Đề sinh vô hạn theo `seed`, độ khó chỉnh bằng `n` và `m`, và đúng sai kiểm hoàn toàn bằng code: mọi cách xếp thoả luật đều được chấp nhận, nên không thể ăn điểm bằng cách khớp chuỗi với một đáp án mẫu.
+
 ## Verifier và thử lừa
 
 [`src/verifier.py`](src/verifier.py) dừng ở lỗi đầu tiên: `EMPTY`, `PARSE_ERROR`, `MULTIPLE_ANSWERS`, `INVALID_NAMES`, `CONSTRAINT_VIOLATED`; qua hết thì `PASS`.
@@ -46,7 +48,7 @@ python run_all.py --skip-generate --baseline-module src.verifier_v1 --data-dir d
 python -m src.verifier --count 50 -m 2
 ```
 
-Hai lệnh `run_all.py` chấm lại dữ liệu đã lưu, không cần model. Mọi prompt chính thức khớp `env.reset(seed, n, m)` (200/200). Sinh lại từ đầu: `python run_all.py --data-dir .cache/new_run --baseline-module src.verifier_v1`; máy khác có thể cho câu trả lời khác.
+Hai lệnh `run_all.py` chấm lại dữ liệu đã lưu, chỉ cần thư viện chuẩn (không cần torch hay model). Phiên bản dùng để sinh: lượt SmolLM chạy với `requirements.txt` (torch 2.9.1, transformers 4.55.0); lượt Qwen chạy với torch 2.15.0, transformers 5.22.2 trên máy khác, nên sinh lại lượt Qwen bằng `requirements.txt` có thể cho câu trả lời khác. Mọi prompt chính thức khớp `env.reset(seed, n, m)` (200/200). Sinh lại từ đầu: `python run_all.py --data-dir .cache/new_run --baseline-module src.verifier_v1`; máy khác có thể cho câu trả lời khác.
 
 ## Giới hạn
 
@@ -55,6 +57,6 @@ Hai lệnh `run_all.py` chấm lại dữ liệu đã lưu, không cần model. 
 - Chỉ chấm cách xếp cuối cùng, không chấm suy luận. Lọc trùng theo văn bản chuẩn hoá, nên cùng cách xếp viết khác định dạng sẽ tính hai mẫu.
 - `m = 2` là đề dễ (trung bình khoảng 28 nghiệm trên 120 cách xếp).
 - `env.py` có thể rút hai ràng buộc đối xứng; đề chính thức `seat-n5-m2-s5` vì vậy thực chất chỉ có một ràng buộc.
-- Chỉ năm người, sáu loại ràng buộc, đề tiếng Anh. Chưa có người chấm tay đối chiếu với verifier.
+- Chỉ năm người, sáu loại ràng buộc, đề tiếng Anh. Chưa có người chấm tay đối chiếu với verifier: bảng chấm mù 25 mẫu ở [`data/spotcheck_human.md`](data/spotcheck_human.md), so bằng `python -m src.spotcheck compare`.
 
 AI coding assistant: Codex (pipeline, bộ sinh đề ban đầu, báo cáo) và Claude Code (environment, verifier và bộ thử lừa, sinh lại dataset từ `env.py`, lượt Qwen, chấm đối chiếu, cập nhật báo cáo).
