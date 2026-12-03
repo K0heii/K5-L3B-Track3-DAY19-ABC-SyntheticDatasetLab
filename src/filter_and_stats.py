@@ -1,6 +1,7 @@
 """Regrade raw responses, remove duplicates, and write reproducible statistics."""
 
 import argparse
+import math
 from collections import Counter
 from importlib import import_module
 from pathlib import Path
@@ -56,7 +57,8 @@ def task_for(row, reset):
     return task
 
 
-def render_stats(task_verdicts, removed, kept_count, runs, transitions, current, baseline):
+def render_stats(task_verdicts, removed, kept_count, runs, transitions, current, baseline,
+                 guess_rates=()):
     total = sum(runs.values())
     passed = sum(count for (_, verdict), count in transitions.items() if verdict == "PASS")
     groups = Counter(frozenset(verdicts) for verdicts in task_verdicts.values())
@@ -66,6 +68,12 @@ def render_stats(task_verdicts, removed, kept_count, runs, transitions, current,
         f"- Tổng số task: {len(task_verdicts)}",
         f"- Tổng lượt: {total}",
         f"- PASS trước dedupe: {passed}/{total} ({passed / total:.1%})",
+    ]
+    if guess_rates:
+        # num_solutions / n! = chance that a uniformly random seating passes the task
+        lines.append(f"- Mốc đoán ngẫu nhiên (trung bình số nghiệm / n!): "
+                     f"{sum(guess_rates) / len(guess_rates):.1%}")
+    lines += [
         f"- Giữ sau dedupe: {kept_count}",
         f"- Tổng số bị loại: {total - kept_count}",
         f"- Task toàn PASS: {groups[frozenset({'PASS'})]}",
@@ -101,7 +109,7 @@ def filter_dataset(data_dir, verifier, baseline=None, reset=None):
     current_version = verifier_version(verifier)
     baseline_version = verifier_version(baseline) if baseline is not None else None
     runs, removed, transitions = Counter(), Counter(), Counter()
-    task_verdicts = {}
+    task_verdicts, guess_rates = {}, {}
     samples = set()
     kept, rejected = [], []
     seen = set()
@@ -121,6 +129,8 @@ def filter_dataset(data_dir, verifier, baseline=None, reset=None):
                 raise ValueError(f"Lượt bị trùng: {sample_key!r}")
             samples.add(sample_key)
             task = task_for(row, reset)
+            if "num_solutions" in task and task_id not in guess_rates:
+                guess_rates[task_id] = task["num_solutions"] / math.factorial(len(task["people"]))
             verdict, reason, code = grade(verifier, task, response)
             old = grade(baseline, task, response)[0] if baseline is not None else None
             transitions[old, verdict] += 1
@@ -147,7 +157,8 @@ def filter_dataset(data_dir, verifier, baseline=None, reset=None):
     if not samples:
         raise ValueError(f"{raw_path} không có lượt nào để chấm.")
     stats = render_stats(
-        task_verdicts, removed, len(kept), runs, transitions, current_version, baseline_version
+        task_verdicts, removed, len(kept), runs, transitions, current_version, baseline_version,
+        list(guess_rates.values()),
     )
     for name, rows in (
         ("dataset_kept.jsonl", kept),

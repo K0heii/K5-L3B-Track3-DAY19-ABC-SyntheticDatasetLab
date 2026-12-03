@@ -100,12 +100,6 @@ data/raw.jsonl, data/dataset_kept.jsonl, data/dataset_rejected_samples.jsonl, da
 - `README.md` hiện tại là đề lab. Khi nộp, Hiệp chạy `git mv README.md LAB_BRIEF.md` rồi viết `README.md` mới là báo cáo một trang (đầu báo cáo link tới `LAB_BRIEF.md`).
 - Các mục: Task & vì sao đáng làm (An) · Verifier kiểm gì (Đức) · Thử lừa verifier: v1 vs v2 (Đức) · Số liệu từ `data/stats.md` (Hiệp) · Cách tái lập (Hiệp) · Giới hạn / dữ liệu còn thiếu (An, cả nhóm bổ sung).
 
-### Quy tắc git
-
-- Mỗi người làm trên nhánh riêng (`env`, `verifier`, `pipeline`), merge vào `main` qua PR; chỉ sửa file thuộc phần mình.
-- `README.md` chỉ Hiệp commit (người khác gửi nội dung cho Hiệp); trong `TEAM.md` mỗi người chỉ sửa mục Cá nhân của mình.
-- Commit `data/*.jsonl` (dataset là một phần bài nộp); không commit API key — để trong biến môi trường.
-
 | Mốc thời gian | Nguyễn Như Duy An (Environment) | Lưu Nguyễn Chí Đức (Verifier & Red-team) | Đào Văn Hiệp (Dataset & README) |
 | --- | --- | --- | --- |
 | **0–15'** | Cả nhóm xác nhận task (đã chốt trước buổi), kiểu single/multi-turn, khoảng seed, bảng mã lý do, `config.json` và cấu trúc repo ở trên. Model đã được tải sẵn trên máy chạy. | | |
@@ -130,15 +124,15 @@ Mỗi thành viên cập nhật kết quả thực tế (không bịa số liệ
 - Thiết kế task & tập seed: task single-turn, `reset(seed, n=5, m=5) -> (task, prompt)`. `task` là dict gồm `task_id`, `seed`, `n`, `m`, `people`, `constraints` (6 loại: `at`, `not_at`, `left_of`, `next_to`, `not_next_to`, `end`), `hidden_solution`, `num_solutions`. Không có `step()` vì task chỉ một lượt. Seed hợp lệ: mọi số nguyên; đã kiểm 200 seed đầu (0..199).
 - Lời giải tham chiếu & kiểm tra tính giải được: `reference_solution(task)` brute-force mọi hoán vị. `python -m src.env --check-seeds` trên seed 0..199 với `(n, m)` = (5,5), (4,4), (6,6), (7,7): **mọi seed tất định, giải được, lời giải tham chiếu thoả mọi ràng buộc**. Với (5,5), số nghiệm mỗi đề từ 1 đến 38 (18/200 đề có đúng 1 nghiệm).
 - Hàm dùng chung cho verifier: `first_violation(task, order)` trả ràng buộc đầu tiên bị vi phạm (hoặc `None`). Đức có thể import để làm bước `CONSTRAINT_VIOLATED`; phần parse `Answer:` và kiểm hoán vị vẫn là việc của verifier.
-- Điều chỉnh độ khó sau khi chạy thử 10 task mẫu: `[Chưa chạy — cần model; núm chỉnh là -n và -m]`
-- Nháp mục Task và Giới hạn cho README: [docs/readme_task_section.md](docs/readme_task_section.md) (mục Giới hạn còn chờ số liệu thật).
+- Điều chỉnh độ khó sau khi chạy thử 10 task mẫu: 5 lần chạy thử với SmolLM2-360M (lưu ở `data/pilots/`). Không giới hạn đầu ra thì model gần như không ra đáp án hợp lệ (0–2/40 PASS); có giới hạn đầu ra: `m=3` → 8/40, `m=2` → 15/40. Chốt `m=2`. Prompt đổi ví dụ định dạng sang tên ngoài đề (Q, X, M…) vì model chép nguyên chỗ giữ chỗ `<seat 1>`.
+- Mục Task, vì sao đáng làm và Giới hạn: đã đưa vào [README.md](README.md) (nháp gốc: [docs/readme_task_section.md](docs/readme_task_section.md)).
 - AI coding assistant (nếu có dùng): Claude Code (viết `src/env.py`, `tests/test_env.py`, nháp README).
 
 ### Bằng chứng
 
-- Đường dẫn file / mã commit: [src/env.py](src/env.py), [tests/test_env.py](tests/test_env.py) · commit `[điền hash sau khi commit]`
+- Đường dẫn file / mã commit: [src/env.py](src/env.py), [tests/test_env.py](tests/test_env.py) · commit `32d54e0` (environment) và `2a1fc89` (sinh lại dataset từ `env.py`)
 - Lệnh chạy kiểm chứng environment & lời giải tham chiếu: `python -m src.env --check-seeds` (thêm `-n 6 -m 6` để đổi độ khó), `python -m pytest tests/test_env.py`; xem một đề: `python -m src.env --show 0`
-- Tình trạng chưa chạy (nếu có): chưa chạy thử với model (máy chưa cài Ollama) nên chưa có pass rate thực tế và chưa chỉnh độ khó; mục Giới hạn trong README chờ kết quả đó.
+- Tình trạng chưa chạy (nếu có): Không có.
 
 ## LuuNguyenChiDuc-2A202603923
 
@@ -168,9 +162,9 @@ Mỗi thành viên cập nhật kết quả thực tế (không bịa số liệ
 
 ### Đóng góp cụ thể
 
-- Cấu hình đã chạy: Transformers trên CPU, `HuggingFaceTB/SmolLM2-360M-Instruct`, temperature `0.9`, seed 0–49, 50 task với 4 lượt mỗi task. Lần chính thức dùng hai ràng buộc mỗi đề và giới hạn định dạng đầu ra sau lần chạy thử.
+- Cấu hình đã chạy: Transformers trên CPU, `HuggingFaceTB/SmolLM2-360M-Instruct`, temperature `0.9`, seed 0–49, 50 task với 4 lượt mỗi task, đề sinh bằng `src/env.py` với `n=5, m=2`, đầu ra giới hạn là `Answer:` + một hoán vị của A–E.
 - Pipeline lưu raw JSONL, chấm lại bằng verifier hiện tại, lọc trùng trong cùng task, lưu tối đa ba ví dụ mỗi lý do loại và sinh `data/stats.md`. Có tùy chọn so sánh hai phiên bản verifier trên cùng dữ liệu.
-- Kết quả: 72/200 lượt PASS (36,0%), 64 mẫu giữ sau dedupe, 128 lượt sai ràng buộc và 8 bản trùng. Có 4 task toàn PASS, 20 task toàn FAIL và 26 task có cả hai.
+- Kết quả: 54/200 lượt PASS (27.0%; đoán ngẫu nhiên 23.2%), 44 mẫu giữ sau dedupe, 146 lượt sai ràng buộc và 10 bản trùng. Có 1 task toàn PASS, 21 task toàn FAIL và 28 task có cả hai. (Bản trước sinh bằng bộ sinh đề ban đầu, không phải `env.py`, nên đã sinh lại.)
 - README mô tả giới hạn của việc chỉ chấm cách xếp cuối cùng và lọc trùng theo văn bản.
 - AI coding assistant: Codex hỗ trợ viết pipeline, tạo bộ sinh đề ban đầu, chạy model, tích hợp environment và verifier của nhóm, kiểm thử và soạn báo cáo.
 

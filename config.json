@@ -3,7 +3,7 @@
   "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
   "model_revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
   "generation_seed": 1900,
-  "batch_size": 1,
+  "batch_size": 4,
   "constrain_answer_format": true,
   "n": 5,
   "m": 2,

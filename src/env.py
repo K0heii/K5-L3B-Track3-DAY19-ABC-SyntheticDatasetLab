@@ -16,6 +16,7 @@ import random
 from collections import Counter
 
 NAMES = "ABCDEFG"
+_EXAMPLE = list("QXMZRWK")  # format example only, never a task name
 TYPES = ["at", "not_at", "left_of", "next_to", "not_next_to", "end"]
 
 
@@ -114,10 +115,12 @@ def make_prompt(task):
         f"from left to right. Each seat holds exactly one person.\n\n"
         f"Constraints:\n{rules}\n\n"
         f"Find a seating that satisfies every constraint. You may reason first. "
-        f"End with exactly one final line in this format, listing the people from seat 1 "
-        f"to seat {task['n']}:\n"
-        # placeholder, not real names: an example like "A, B, ..." would bias the answer
-        f"Answer: <seat 1>, <seat 2>, ..., <seat {task['n']}>"
+        f"End with exactly one final line listing the people from seat 1 to seat {task['n']}, "
+        f"separated by commas. Format example for a different puzzle with people "
+        f"{', '.join(_EXAMPLE[:task['n']])}:\n"
+        # names outside this task: an example with A, B, ... would bias the answer,
+        # and "<seat 1>" placeholders get copied verbatim by small models
+        f"Answer: {', '.join(_EXAMPLE[:task['n']])}"
     )
 
 
