@@ -127,16 +127,18 @@ Mỗi thành viên cập nhật kết quả thực tế (không bịa số liệ
 
 ### Đóng góp cụ thể
 
-- Thiết kế task & tập seed: `[Cập nhật mô tả task, cấu trúc state/action, số lượng seed hợp lệ]`
-- Lời giải tham chiếu & kiểm tra tính giải được: `[Cập nhật kết quả chạy reference_solution trên toàn bộ seed]`
-- Điều chỉnh độ khó sau khi chạy thử 10 task mẫu: `[Cập nhật nếu có điều chỉnh]`
-- AI coding assistant (nếu có dùng): `[Ghi rõ công cụ đã dùng hoặc "Không sử dụng"]`
+- Thiết kế task & tập seed: task single-turn, `reset(seed, n=5, m=5) -> (task, prompt)`. `task` là dict gồm `task_id`, `seed`, `n`, `m`, `people`, `constraints` (6 loại: `at`, `not_at`, `left_of`, `next_to`, `not_next_to`, `end`), `hidden_solution`, `num_solutions`. Không có `step()` vì task chỉ một lượt. Seed hợp lệ: mọi số nguyên; đã kiểm 200 seed đầu (0..199).
+- Lời giải tham chiếu & kiểm tra tính giải được: `reference_solution(task)` brute-force mọi hoán vị. `python -m src.env --check-seeds` trên seed 0..199 với `(n, m)` = (5,5), (4,4), (6,6), (7,7): **mọi seed tất định, giải được, lời giải tham chiếu thoả mọi ràng buộc**. Với (5,5), số nghiệm mỗi đề từ 1 đến 38 (18/200 đề có đúng 1 nghiệm).
+- Hàm dùng chung cho verifier: `first_violation(task, order)` trả ràng buộc đầu tiên bị vi phạm (hoặc `None`). Đức có thể import để làm bước `CONSTRAINT_VIOLATED`; phần parse `Answer:` và kiểm hoán vị vẫn là việc của verifier.
+- Điều chỉnh độ khó sau khi chạy thử 10 task mẫu: `[Chưa chạy — cần model; núm chỉnh là -n và -m]`
+- Nháp mục Task và Giới hạn cho README: [docs/readme_task_section.md](docs/readme_task_section.md) (mục Giới hạn còn chờ số liệu thật).
+- AI coding assistant (nếu có dùng): Claude Code (viết `src/env.py`, `tests/test_env.py`, nháp README).
 
 ### Bằng chứng
 
-- Đường dẫn file / mã commit: `[Cập nhật link file và commit hash]`
-- Lệnh chạy kiểm chứng environment & lời giải tham chiếu: `[Cập nhật lệnh tái lập, ví dụ: python -m src.env --check-seeds (chạy reference_solution qua verify trên mọi seed)]`
-- Tình trạng chưa chạy (nếu có): `[Ghi trung thực hoặc "Không có"]`
+- Đường dẫn file / mã commit: [src/env.py](src/env.py), [tests/test_env.py](tests/test_env.py) · commit `[điền hash sau khi commit]`
+- Lệnh chạy kiểm chứng environment & lời giải tham chiếu: `python -m src.env --check-seeds` (thêm `-n 6 -m 6` để đổi độ khó), `python -m pytest tests/test_env.py`; xem một đề: `python -m src.env --show 0`
+- Tình trạng chưa chạy (nếu có): chưa chạy thử với model (máy chưa cài Ollama) nên chưa có pass rate thực tế và chưa chỉnh độ khó; mục Giới hạn trong README chờ kết quả đó.
 
 ## LuuNguyenChiDuc-2A202603923
 
