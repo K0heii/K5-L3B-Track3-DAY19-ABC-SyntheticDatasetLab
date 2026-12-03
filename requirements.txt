@@ -1,0 +1,3 @@
+# Needed for generating with the configured local model. Regrading uses stdlib.
+torch==2.9.1
+transformers==4.55.0

@@ -164,18 +164,18 @@ Mỗi thành viên cập nhật kết quả thực tế (không bịa số liệ
 
 ### Phần việc phụ trách
 
-- **Phần 2 — Dataset & README:** xây dựng pipeline sinh rollout từ model (`sinh → chấm → lọc/dedupe`), lưu raw outputs + dataset đã lọc + mẫu bị loại kèm lý do; viết script tổng hợp số liệu để người khác tính lại được; biên tập `README.md` một trang (mô tả task, verifier, kết quả red-team, số liệu, giới hạn còn thiếu).
-- **File dự kiến:** `src/generate.py`, `src/filter_and_stats.py`, `run_all.py`, `config.json`, `requirements.txt`, `data/raw.jsonl`, `data/dataset_kept.jsonl`, `data/dataset_rejected_samples.jsonl`, `data/stats.md`, `README.md` (đề cũ chuyển sang `LAB_BRIEF.md`).
+- **Phần 2 — Dataset & README:** viết pipeline sinh, chấm, lọc trùng và tổng hợp số liệu. Soạn báo cáo một trang và chuyển đề bài cũ sang `LAB_BRIEF.md`.
 
 ### Đóng góp cụ thể
 
-- Cấu hình sinh dữ liệu: `[Cập nhật tên model, công cụ chạy, temperature, số task N, số lượt k/task, tổng số lượt]`
-- Kết quả chấm & lọc: `[Cập nhật số lượt sinh, số PASS, số giữ sau dedupe, số bị loại theo từng lý do, số task toàn PASS / toàn FAIL / có cả PASS lẫn FAIL]`
-- Giới hạn còn thiếu ghi trong README: `[Tóm tắt điểm dữ liệu chưa phủ hoặc hạn chế của verifier/model]`
-- AI coding assistant (nếu có dùng): `[Ghi rõ công cụ đã dùng hoặc "Không sử dụng"]`
+- Cấu hình đã chạy: Transformers trên CPU, `HuggingFaceTB/SmolLM2-360M-Instruct`, temperature `0.9`, seed 0–49, 50 task với 4 lượt mỗi task. Lần chính thức dùng hai ràng buộc mỗi đề và giới hạn định dạng đầu ra sau lần chạy thử.
+- Pipeline lưu raw JSONL, chấm lại bằng verifier hiện tại, lọc trùng trong cùng task, lưu tối đa ba ví dụ mỗi lý do loại và sinh `data/stats.md`. Có tùy chọn so sánh hai phiên bản verifier trên cùng dữ liệu.
+- Kết quả: 72/200 lượt PASS (36,0%), 64 mẫu giữ sau dedupe, 128 lượt sai ràng buộc và 8 bản trùng. Có 4 task toàn PASS, 20 task toàn FAIL và 26 task có cả hai.
+- README mô tả giới hạn của việc chỉ chấm cách xếp cuối cùng và lọc trùng theo văn bản.
+- AI coding assistant: Codex hỗ trợ viết pipeline, tạo bộ sinh đề ban đầu, chạy model, tích hợp environment và verifier của nhóm, kiểm thử và soạn báo cáo.
 
 ### Bằng chứng
 
-- Đường dẫn file / mã commit: `[Cập nhật link file và commit hash]`
-- Lệnh chạy lại thống kê / tái lập số liệu từ raw output: `[Cập nhật lệnh tái lập, ví dụ: python run_all.py --skip-generate]`
-- Tình trạng chưa chạy (nếu có): `[Ghi trung thực hoặc "Không có"]`
+- Mã nguồn và cấu hình nằm ở [src/generate.py](src/generate.py), [src/filter_and_stats.py](src/filter_and_stats.py), [run_all.py](run_all.py) và [config.json](config.json).
+- Dataset chính thức nằm ở [data/raw.jsonl](data/raw.jsonl), [data/dataset_kept.jsonl](data/dataset_kept.jsonl) và [data/dataset_rejected_samples.jsonl](data/dataset_rejected_samples.jsonl). Số liệu lấy từ [data/stats.md](data/stats.md).
+- Chạy mới với `python run_all.py --data-dir .cache/new_run --baseline-module src.verifier_v1`. Chấm lại tập nộp với `python run_all.py --skip-generate --baseline-module src.verifier_v1`.

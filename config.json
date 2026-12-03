@@ -1,0 +1,16 @@
+{
+  "backend": "transformers",
+  "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+  "model_revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
+  "generation_seed": 1900,
+  "batch_size": 1,
+  "constrain_answer_format": true,
+  "n": 5,
+  "m": 2,
+  "temperature": 0.9,
+  "seed_start": 0,
+  "N": 50,
+  "k": 4,
+  "max_tokens": 24,
+  "timeout_seconds": 120
+}
