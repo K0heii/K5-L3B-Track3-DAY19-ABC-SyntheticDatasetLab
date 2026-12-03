@@ -138,21 +138,27 @@ Mỗi thành viên cập nhật kết quả thực tế (không bịa số liệ
 
 ### Phần việc phụ trách
 
-- **Phần 1 — Verifier & Red-team:** xây dựng code `verify(...)` trả `PASS`/`FAIL` kèm lý do rõ ràng; đóng vai "model lười" thử lừa verifier bằng các ca biên/exploit; vá verifier nếu bị lách và chấm lại toàn bộ pool; kiểm tra đối chiếu thủ công một tập mẫu ngẫu nhiên.
+- **Phần 1 - Verifier & Red-team:** xây dựng code `verify(...)` trả `PASS`/`FAIL` kèm lý do rõ ràng; đóng vai "model lười" thử lừa verifier bằng các ca biên/exploit; vá verifier nếu bị lách và chấm lại toàn bộ pool; kiểm tra đối chiếu thủ công một tập mẫu ngẫu nhiên.
 - **File dự kiến:** `src/verifier.py`, `tests/test_verifier_redteam.py`; mục **Verifier** và **Thử lừa verifier** trong `README.md`.
 
 ### Đóng góp cụ thể
 
-- Các điều kiện verifier kiểm tra: `[Cập nhật danh sách điều kiện PASS và các mã lý do FAIL]`
-- Các ca đã thử lừa verifier (red-team): `[Cập nhật từng ca đã thử, verifier v1 chấm gì, ca nào lọt và cách vá ở v2]`
-- Kiểm tra chéo thủ công (spot-check): `[Cập nhật số mẫu chấm tay, tỉ lệ đồng ý với verifier, mô tả ca lệch nếu có]`
-- AI coding assistant (nếu có dùng): `[Ghi rõ công cụ đã dùng hoặc "Không sử dụng"]`
+- Verifier: PASS khi có dòng `Answer:`, các dòng `Answer:` không mâu thuẫn, liệt kê đúng mỗi người một lần, thoả mọi ràng buộc, và (v2) dòng cuối của câu trả lời là dòng `Answer:`. Mã FAIL: `EMPTY`, `PARSE_ERROR`, `MULTIPLE_ANSWERS`, `INVALID_NAMES`, `CONSTRAINT_VIOLATED`.
+- Red-team (22 ca, gồm cả ca đúng để đối chứng): v1 bị lách khi model viết đáp án đúng rồi viết tiếp theo ba kiểu: rút lại đáp án, đưa đáp án khác không có nhãn, hoặc chưa kết luận. v2 vá bằng cách yêu cầu dòng `Answer:` đứng cuối (`PARSE_ERROR`). Đánh đổi: đáp án đúng kèm giải thích phía sau cũng bị FAIL.
+- Trên dữ liệu chính thức (200 lượt), 6 lần chạy thử và lượt Qwen (200 lượt), v1 và v2 chấm giống nhau.
+- Kiểm tra chéo tự động: bộ chấm thứ hai đọc luật từ prompt tiếng Anh khớp verifier trên 6000 cách xếp (50 seed, `m=5`).
+- Đối chiếu mẫu ngẫu nhiên: Claude Code chấm 25 mẫu dữ liệu chính thức từ luật và câu trả lời trước khi chạy verifier trên các mẫu đó, khớp 25/25. Đây không phải chấm tay bởi người.
+- Thử model khác: Qwen2.5-0.5B trên cùng 50 đề đạt 50/200 (đoán ngẫu nhiên 23.2%); tự suy luận trên 3 đề đạt 0/12. Sửa `src/hf_generate.py` để không cắt phần suy luận về dòng đầu khi không điền sẵn `Answer:`.
+- AI coding assistant: Claude Code (viết verifier và bộ test, chạy thử lừa, chấm lại dữ liệu, chạy lượt Qwen, chấm đối chiếu, sửa `hf_generate.py`, soạn mục này).
 
 ### Bằng chứng
 
-- Đường dẫn file / mã commit: `[Cập nhật link file và commit hash]`
-- Lệnh chạy bộ test verifier & red-team: `[Cập nhật lệnh tái lập, ví dụ: pytest tests/test_verifier_redteam.py]`
-- Tình trạng chưa chạy (nếu có): `[Ghi trung thực hoặc "Không có"]`
+- [src/verifier.py](src/verifier.py), [tests/test_verifier_redteam.py](tests/test_verifier_redteam.py) · commit `6897e53`
+- `python -m pytest tests/test_verifier_redteam.py`
+- `python run_all.py --skip-generate --baseline-module src.verifier_v1` (so v1 và v2 trên cùng dữ liệu)
+- `python -m src.verifier --count 50 -m 2` (mốc đoán mò trên 50 đề chính thức)
+- [data/spotcheck_claude.md](data/spotcheck_claude.md), [data/qwen2.5-0.5b/stats.md](data/qwen2.5-0.5b/stats.md), [data/pilots/6_qwen05_reasoning/](data/pilots/6_qwen05_reasoning)
+- Tình trạng chưa chạy: chấm tay bởi người; Qwen2.5-1.5B không nạp được trên máy chạy (hết page file).
 
 ## DaoVanHiep-2A202603813
 

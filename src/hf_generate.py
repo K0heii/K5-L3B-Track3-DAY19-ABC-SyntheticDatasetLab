@@ -77,7 +77,7 @@ def load_sampler(config):
         texts = tokenizer.batch_decode(
             output[:, prompt_width:], skip_special_tokens=True
         )
-        # keep only the first line: the task asks for one answer line, later lines are run-on text
-        return [(prefix + text.split("\n")[0], checkpoint) for text in texts]
+        # after a prefilled "Answer:" later lines are run-on text; free reasoning is kept whole
+        return [(prefix + (text.split("\n")[0] if prefix else text), checkpoint) for text in texts]
 
     return sample
