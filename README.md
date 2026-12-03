@@ -1,36 +1,36 @@
-# LAB 19 · Dataset từ environment của bạn
+# LAB 19 · Dataset câu đố xếp chỗ
 
-**Dựng một environment nhỏ có verifier, rồi dùng nó để sinh và lọc một dataset của riêng bạn.**
+[Đề bài](LAB_BRIEF.md) · [Tiêu chí chấm](RUBRIC.md) · [Thiết kế và phân công](TEAM.md)
 
-Đề tài, công cụ, model, ngôn ngữ, cách làm: bạn chọn. Không có starter pack, không có bước bắt buộc.
-Nhóm 1–3 người · 105 phút trong buổi · nộp 12:45–13:00.
+## Task và verifier
 
-![Task, environment, model, verifier, dataset; thử lừa verifier trước](assets/lab19-loop.svg)
+Model nhận một đề xếp năm người vào một hàng ghế và trả thứ tự từ trái sang phải, ví dụ `Answer: B, D, A, C, E`. Mỗi đề chính thức dùng hai ràng buộc được lấy theo seed từ một cách xếp hợp lệ. Bộ giải vét cạn đếm số nghiệm và xác nhận cả 50 đề đều có nghiệm.
 
-## Hai phần
+Verifier kiểm tra định dạng, mỗi người xuất hiện đúng một lần và từng ràng buộc. Mọi cách xếp hợp lệ đều được chấp nhận. Trong bộ kiểm thử của nhóm, v1 chấp nhận đáp án hợp lệ dù còn văn bản sau dòng đáp án. V2 yêu cầu dòng đáp án đứng cuối phần nội dung, đồng thời chấp nhận chữ thường và khoảng trắng quanh tên.
 
-1. **Environment.** Một chỗ để model làm việc, và code biết thế nào là đúng.
-   Tự hỏi: code chấm được không? Model có lúc đúng lúc sai không? Lừa được verifier không?
-2. **Dataset.** Cho model chạy trong đó nhiều lần, giữ những gì verifier chấp nhận.
+## Pipeline và kết quả
 
-![Nhiều lượt chạy qua verifier; giữ một phần, phần bị loại có lý do](assets/lab19-funnel.svg)
+Pipeline lưu từng lượt trong `data/raw.jsonl`, chấm lại từ đề đã lưu, giữ mẫu PASS và loại bản trùng trong cùng `task_id` sau khi chuẩn hóa chữ thường và khoảng trắng. Pipeline xuất `data/dataset_kept.jsonl`, tối đa ba mẫu mỗi lý do vào `data/dataset_rejected_samples.jsonl`, và tự tính `data/stats.md`. Mẫu trùng có verdict của verifier là PASS và lý do loại khỏi dataset là `DUPLICATE`.
 
-### Vì sao chọn độ khó ở giữa
+Lần chạy thử với 5 ràng buộc có 40/40 phản hồi thiếu tiền tố bắt buộc. Lần chính thức giảm xuống 2 ràng buộc và giới hạn các chuỗi đầu ra ở định dạng `Answer:` có đủ tên. Giới hạn này cho phép mọi hoán vị, kể cả cách xếp sai.
 
-Task mà model luôn đúng hoặc luôn sai cho cùng một kết quả ở mọi lượt, nên verifier không phân biệt được gì.
-Hình dưới tính tỉ lệ task có cả PASS lẫn FAIL theo pass rate *p* và số lượt *k*: `1 − pᵏ − (1 − p)ᵏ`.
+Cấu hình chính thức dùng [SmolLM2-360M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct) qua Transformers trên CPU, temperature `0.9`, seed đề `0–49`, 4 lượt mỗi đề và tối đa 24 token mỗi lượt. Revision của model và seed lấy mẫu được ghi cùng dữ liệu thô.
 
-![Tỉ lệ task có cả PASS lẫn FAIL theo pass rate và số lượt](assets/lab19-passrate.svg)
+**Kết quả.** 200 lượt trên 50 đề. Verifier chấm PASS 72 lượt (36,0%) và FAIL 128 lượt do vi phạm ràng buộc. Sau khi loại 8 bản trùng, dataset giữ 64 mẫu. Có 4 đề toàn PASS, 20 đề toàn FAIL và 26 đề có cả hai. V1 và v2 cùng chấm PASS 72 lượt trên tập chính thức. Xem [thống kê](data/stats.md), [dữ liệu thô](data/raw.jsonl), [mẫu giữ](data/dataset_kept.jsonl) và [6 mẫu bị loại](data/dataset_rejected_samples.jsonl).
 
-## Nộp ba thứ, kể cả những gì không chạy
+## Tái lập
 
-![Ba thứ cần nộp: code, dataset, README](assets/lab19-deliverables.svg)
+Chạy từ thư mục gốc với Python 3.10 trở lên. Tập đã nộp được sinh trước khi tích hợp bộ sinh đề của nhóm. `raw.jsonl` giữ nguyên prompt và phản hồi của lần chạy, cùng ràng buộc tương đương theo cấu trúc của nhóm. Lệnh sinh mới dùng bộ sinh đề của nhóm và lưu vào thư mục riêng. Lần sinh đầu cần tải trọng số model.
 
-Miễn phí, máy chấm được, đo trung thực. Không cộng điểm cho dataset lớn. Cách chấm: [RUBRIC.md](RUBRIC.md).
+```text
+python -m pip install -r requirements.txt
+python run_all.py --data-dir .cache/new_run --baseline-module src.verifier_v1
+```
 
-## Guide tương tác
+Chạy `python run_all.py --skip-generate --baseline-module src.verifier_v1` để tính lại toàn bộ số liệu từ raw mà không tải model. Sau khi cài pytest, chạy `python -m pytest` để kiểm tra verifier và khả năng giải được của các đề.
 
-Mở [`guide/index.html`](guide/index.html) trong trình duyệt (chạy offline): định hướng hai phần, vài trang
-"hiểu thêm" có tương tác, công cụ, cách nộp, **24 tài liệu đọc thêm** và hỏi đáp.
+## Giới hạn
 
-[![Guide tương tác LAB 19](assets/guide-preview.png)](guide/index.html)
+Dataset bao phủ cách xếp cuối cùng trên đề năm ghế. Kết quả chính thức đo chất lượng cách xếp khi định dạng đầu ra đã được kiểm soát. Bộ kiểm thử riêng kiểm tra phản hồi sai định dạng. Lưu dữ liệu thô để tái lập số liệu chấm, vì sinh lại trên máy khác có thể cho phản hồi khác.
+
+AI coding assistant: Codex hỗ trợ triển khai environment, verifier, pipeline, kiểm thử và soạn README.
