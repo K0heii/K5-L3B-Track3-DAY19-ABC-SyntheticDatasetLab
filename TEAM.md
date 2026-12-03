@@ -100,12 +100,6 @@ data/raw.jsonl, data/dataset_kept.jsonl, data/dataset_rejected_samples.jsonl, da
 - `README.md` hiện tại là đề lab. Khi nộp, Hiệp chạy `git mv README.md LAB_BRIEF.md` rồi viết `README.md` mới là báo cáo một trang (đầu báo cáo link tới `LAB_BRIEF.md`).
 - Các mục: Task & vì sao đáng làm (An) · Verifier kiểm gì (Đức) · Thử lừa verifier: v1 vs v2 (Đức) · Số liệu từ `data/stats.md` (Hiệp) · Cách tái lập (Hiệp) · Giới hạn / dữ liệu còn thiếu (An, cả nhóm bổ sung).
 
-### Quy tắc git
-
-- Mỗi người làm trên nhánh riêng (`env`, `verifier`, `pipeline`), merge vào `main` qua PR; chỉ sửa file thuộc phần mình.
-- `README.md` chỉ Hiệp commit (người khác gửi nội dung cho Hiệp); trong `TEAM.md` mỗi người chỉ sửa mục Cá nhân của mình.
-- Commit `data/*.jsonl` (dataset là một phần bài nộp); không commit API key — để trong biến môi trường.
-
 | Mốc thời gian | Nguyễn Như Duy An (Environment) | Lưu Nguyễn Chí Đức (Verifier & Red-team) | Đào Văn Hiệp (Dataset & README) |
 | --- | --- | --- | --- |
 | **0–15'** | Cả nhóm xác nhận task (đã chốt trước buổi), kiểu single/multi-turn, khoảng seed, bảng mã lý do, `config.json` và cấu trúc repo ở trên. Model đã được tải sẵn trên máy chạy. | | |
@@ -136,7 +130,7 @@ Mỗi thành viên cập nhật kết quả thực tế (không bịa số liệ
 
 ### Bằng chứng
 
-- Đường dẫn file / mã commit: [src/env.py](src/env.py), [tests/test_env.py](tests/test_env.py) · commit `32d54e0` (environment) và commit sinh lại dataset từ `env.py`
+- Đường dẫn file / mã commit: [src/env.py](src/env.py), [tests/test_env.py](tests/test_env.py) · commit `32d54e0` (environment) và `2a1fc89` (sinh lại dataset từ `env.py`)
 - Lệnh chạy kiểm chứng environment & lời giải tham chiếu: `python -m src.env --check-seeds` (thêm `-n 6 -m 6` để đổi độ khó), `python -m pytest tests/test_env.py`; xem một đề: `python -m src.env --show 0`
 - Tình trạng chưa chạy (nếu có): Không có.
 
