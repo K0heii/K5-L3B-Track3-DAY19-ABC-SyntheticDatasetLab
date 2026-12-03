@@ -75,6 +75,7 @@ def generate(config, raw_path, reset):
                     "generation_seed": sampling_seed,
                     "batch_start_seed": start,
                     "constrain_answer_format": config.get("constrain_answer_format", False),
+                    "answer_prefix": config.get("answer_prefix", ""),
                 }
             if len(responses) != count * config["k"]:
                 raise ValueError("Model không trả đủ số lượt trong batch.")

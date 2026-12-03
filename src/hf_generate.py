@@ -41,13 +41,16 @@ def load_sampler(config):
 
     def sample(tasks, prompts, seed):
         torch.manual_seed(seed)
-        inputs = tokenizer.apply_chat_template(
-            [[{"role": "user", "content": prompt}] for prompt in prompts],
-            tokenize=True,
-            add_generation_prompt=True,
-            padding=True,
-            return_dict=True,
-            return_tensors="pt",
+        # prefill: the reply starts with this text, the model writes the rest (names are not restricted)
+        prefix = config.get("answer_prefix", "")
+        texts = [
+            tokenizer.apply_chat_template(
+                [{"role": "user", "content": prompt}], tokenize=False, add_generation_prompt=True
+            ) + prefix
+            for prompt in prompts
+        ]
+        inputs = tokenizer(
+            texts, padding=True, add_special_tokens=False, return_tensors="pt"
         ).to(device)
         prompt_width = inputs["input_ids"].shape[1]
         options = {}
@@ -74,6 +77,7 @@ def load_sampler(config):
         texts = tokenizer.batch_decode(
             output[:, prompt_width:], skip_special_tokens=True
         )
-        return [(text, checkpoint) for text in texts]
+        # keep only the first line: the task asks for one answer line, later lines are run-on text
+        return [(prefix + text.split("\n")[0], checkpoint) for text in texts]
 
     return sample
