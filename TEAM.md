@@ -132,6 +132,7 @@ Mỗi thành viên cập nhật kết quả thực tế (không bịa số liệ
 - Hàm dùng chung cho verifier: `first_violation(task, order)` trả ràng buộc đầu tiên bị vi phạm (hoặc `None`). Đức có thể import để làm bước `CONSTRAINT_VIOLATED`; phần parse `Answer:` và kiểm hoán vị vẫn là việc của verifier.
 - Điều chỉnh độ khó sau khi chạy thử 10 task mẫu: 5 lần chạy thử với SmolLM2-360M (lưu ở `data/pilots/`). Không giới hạn đầu ra thì model gần như không ra đáp án hợp lệ (0–2/40 PASS); có giới hạn đầu ra: `m=3` → 8/40, `m=2` → 15/40. Chốt `m=2`. Prompt đổi ví dụ định dạng sang tên ngoài đề (Q, X, M…) vì model chép nguyên chỗ giữ chỗ `<seat 1>`.
 - Mục Task, vì sao đáng làm và Giới hạn: đã đưa vào [README.md](README.md).
+- Chấm tay mù 25 mẫu dữ liệu chính thức ([data/spotcheck_human.md](data/spotcheck_human.md), cùng mẫu với bảng của Claude Code): khớp verifier 25/25 (`python -m src.spotcheck compare`).
 - AI coding assistant (nếu có dùng): Claude Code (viết `src/env.py`, `tests/test_env.py`, nháp README).
 
 ### Bằng chứng
@@ -164,7 +165,7 @@ Mỗi thành viên cập nhật kết quả thực tế (không bịa số liệ
 - `python run_all.py --skip-generate --baseline-module src.verifier_v1` (so v1 và v2 trên cùng dữ liệu)
 - `python -m src.verifier --count 50 -m 2` (mốc đoán mò trên 50 đề chính thức)
 - [data/spotcheck_claude.md](data/spotcheck_claude.md), [data/qwen2.5-0.5b/stats.md](data/qwen2.5-0.5b/stats.md), [data/pilots/6_qwen05_reasoning/](data/pilots/6_qwen05_reasoning)
-- Tình trạng chưa chạy: chấm tay bởi người; Qwen2.5-1.5B không nạp được trên máy chạy (hết page file).
+- Tình trạng chưa chạy: Qwen2.5-1.5B không nạp được trên máy chạy (hết page file).
 
 ## DaoVanHiep-2A202603813
 

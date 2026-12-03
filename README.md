@@ -14,7 +14,7 @@ Model xếp năm người A–E vào ghế 1–5 theo `m` ràng buộc (ngồi g
 
 Bộ thử lừa ([`tests/test_verifier_redteam.py`](tests/test_verifier_redteam.py)): v1 cho PASS một dòng `Answer:` đúng dù model viết tiếp để rút lại, đưa đáp án khác hoặc chưa kết luận. V2 yêu cầu dòng `Answer:` đứng cuối, nếu không là `PARSE_ERROR`. Câu trả lời rỗng, nhiều cách xếp, lặp hoặc thiếu tên, `Person A`, chữ `А` Cyrillic, tự khai `verdict: PASS` đều FAIL từ v1.
 
-Đối chiếu: Claude Code chấm 25 mẫu ngẫu nhiên trước khi chạy verifier trên các mẫu đó, khớp 25/25 ([bảng](data/spotcheck_claude.md)).
+Đối chiếu trên 25 mẫu ngẫu nhiên của dữ liệu chính thức: một thành viên chấm tay mù (không xem kết quả verifier) khớp verifier **25/25** ([bảng](data/spotcheck_human.md), tính lại bằng `python -m src.spotcheck compare`); Claude Code chấm cùng 25 mẫu cũng khớp 25/25 ([bảng](data/spotcheck_claude.md)). Chỉ 4/25 mẫu là PASS, nên phép đối chiếu này kiểm ca FAIL kỹ hơn ca PASS.
 
 ## Kết quả chính thức
 
@@ -57,6 +57,6 @@ Hai lệnh `run_all.py` chấm lại dữ liệu đã lưu, chỉ cần thư vi�
 - Chỉ chấm cách xếp cuối cùng, không chấm suy luận. Lọc trùng theo văn bản chuẩn hoá, nên cùng cách xếp viết khác định dạng sẽ tính hai mẫu.
 - `m = 2` là đề dễ (trung bình khoảng 28 nghiệm trên 120 cách xếp).
 - `env.py` có thể rút hai ràng buộc đối xứng; đề chính thức `seat-n5-m2-s5` vì vậy thực chất chỉ có một ràng buộc.
-- Chỉ năm người, sáu loại ràng buộc, đề tiếng Anh. Chưa có người chấm tay đối chiếu với verifier: bảng chấm mù 25 mẫu ở [`data/spotcheck_human.md`](data/spotcheck_human.md), so bằng `python -m src.spotcheck compare`.
+- Chỉ năm người, sáu loại ràng buộc, đề tiếng Anh.
 
 AI coding assistant: Codex (pipeline, bộ sinh đề ban đầu, báo cáo) và Claude Code (environment, verifier và bộ thử lừa, sinh lại dataset từ `env.py`, lượt Qwen, chấm đối chiếu, cập nhật báo cáo).
