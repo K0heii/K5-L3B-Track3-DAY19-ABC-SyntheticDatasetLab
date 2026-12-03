@@ -9,14 +9,35 @@ Hai phần: **environment** (task + verifier) và **dataset** (sinh → chấm �
 - Tên nhóm (`TenNhom`, không dấu, không khoảng trắng): `ABC`
 - Lớp: `L3B`
 - Nơi nộp (repo, notebook hoặc thư mục; hình thức tự do, miễn người khác mở ra và hiểu được): `https://github.com/K0heii/K5-L3B-Track3-DAY19-ABC-SyntheticDatasetLab`
-- Task nhóm chọn: `[Chưa chốt — PHẢI chốt trước buổi học, không để sang 15 phút đầu]`
-- Kiểu task: `[single-turn (1 prompt → 1 câu trả lời) | multi-turn (nhiều step)]` — mặc định **single-turn** nếu không có lý do khác (bỏ `step()`, đỡ tốn thời gian).
+- Task nhóm chọn: **Câu đố xếp chỗ ngồi theo ràng buộc (logic / constraint satisfaction)**
+- Kiểu task: **single-turn** (1 prompt → 1 cách xếp), không cần `step()`.
 
-Tiêu chí chọn task (task phải đạt đủ cả 4):
-1. **Máy chấm được:** đúng/sai kiểm bằng code, không cần người đọc (ví dụ: có đáp án tính được, hoặc ràng buộc kiểm được).
-2. **Sinh được theo `seed`:** cùng `seed` ra cùng đề; có ≥ 50 seed khác nhau.
-3. **Độ khó ở giữa với model nhỏ (0.5B–8B):** model lúc đúng lúc sai (xem mục Mục tiêu số liệu bên dưới).
-4. **Đáng làm:** dataset sinh ra dùng được cho việc gì đó (huấn luyện/đánh giá kỹ năng cụ thể) — lý do này ghi vào README.
+### Mô tả task
+
+`n` người (tên `A`, `B`, `C`, …) ngồi một hàng ghế đánh số 1..n từ trái sang phải. Đề cho một danh sách ràng buộc; model phải trả về một cách xếp thoả **tất cả** ràng buộc.
+
+- **Sinh đề theo `seed`** (`random.Random(seed)`, không dùng random toàn cục):
+  1. Sinh một hoán vị ngẫu nhiên làm **lời giải ẩn** → đảm bảo đề luôn có nghiệm.
+  2. Rút `m` ràng buộc **đúng với lời giải ẩn** từ các loại: `X ngồi ở ghế i` · `X không ngồi ở ghế i` · `X ngồi bên trái Y` (không cần liền kề) · `X ngồi cạnh Y` · `X không ngồi cạnh Y` · `X ngồi ở một đầu hàng`.
+  3. `reference_solution(task)` = brute-force mọi hoán vị (n ≤ 7 → ≤ 5040), trả về một nghiệm; đồng thời đếm số nghiệm để ghi vào `task` (đề có thể nhiều nghiệm — verifier chấp nhận mọi nghiệm đúng).
+- **Định dạng trả lời bắt buộc** (ghi trong prompt): dòng cuối là `Answer: B, D, A, C, E` (thứ tự từ ghế 1 đến ghế n). Model được phép suy luận ở các dòng trên.
+- **Núm chỉnh độ khó:** `n` (4–7) và `m` (số ràng buộc). Ít ràng buộc → nhiều nghiệm → dễ; nhiều ràng buộc kiểu "bên trái"/"không cạnh" → khó. Bắt đầu với `n=5, m=5`, chỉnh sau khi chạy 10 task mẫu ở phút 45.
+- **Vì sao đáng làm:** dataset dạy suy luận thoả ràng buộc nhiều bước; verifier chấm **đúng ràng buộc** chứ không so một đáp án cố định, nên chấp nhận mọi lời giải hợp lệ và không bị lừa bằng cách đoán khớp chuỗi.
+
+### Verifier (`verify(task, response)`)
+
+Thứ tự kiểm, dừng ở lỗi đầu tiên:
+
+| Mã lý do | Khi nào |
+| --- | --- |
+| `EMPTY` | response rỗng / chỉ khoảng trắng |
+| `PARSE_ERROR` | không có dòng `Answer:` |
+| `MULTIPLE_ANSWERS` | có nhiều hơn một dòng `Answer:` với nội dung khác nhau |
+| `INVALID_NAMES` | có tên lạ, thiếu người, hoặc lặp tên (không phải hoán vị của đúng `n` người) |
+| `CONSTRAINT_VIOLATED` | là hoán vị hợp lệ nhưng vi phạm ≥ 1 ràng buộc; chi tiết ghi ràng buộc đầu tiên bị vi phạm |
+| `OK` | thoả mọi ràng buộc → `PASS` |
+
+**Ca thử lừa dự kiến (red-team):** chép lại thứ tự tên trong đề (`A, B, C, D, E`); liệt kê nhiều cách xếp trên cùng dòng `Answer:`; lặp tên / thiếu người; viết thường hoặc thêm khoảng trắng, dấu chấm cuối dòng; dòng `Answer:` nằm giữa rồi đổi ý ở cuối; tên viết đầy đủ kiểu `Person A`; đáp án nằm trong code block.
 
 ## Thành viên
 
@@ -38,7 +59,7 @@ Họ tên đầy đủ và MSSV của mọi thành viên. Vai được chia theo
 - `env.reset(seed) -> task, prompt` (cùng `seed` ra cùng task; `task` là dict chứa đủ thông tin để chấm).
 - `env.step(action) -> state, obs, done, info` — **chỉ dùng nếu task multi-turn**; single-turn thì bỏ.
 - `verify(task, response) -> {"verdict": "PASS" | "FAIL", "reason": str}`; `response` là chuỗi (single-turn) hoặc list step (multi-turn).
-- `reason` lấy từ **bảng mã lý do cố định** do Đức chốt ở 0–15' (ví dụ `OK`, `EMPTY`, `PARSE_ERROR`, `WRONG_ANSWER`, `CONSTRAINT_VIOLATED`, `MULTIPLE_ANSWERS`), kèm chi tiết sau dấu `:` (ví dụ `WRONG_ANSWER: got 12, expected 15`). Pipeline đếm theo mã, nên không đổi tên mã giữa chừng.
+- `reason` lấy từ **bảng mã lý do cố định** do Đức chốt ở 0–15' (bảng ở mục Verifier phía trên: `OK`, `EMPTY`, `PARSE_ERROR`, `MULTIPLE_ANSWERS`, `INVALID_NAMES`, `CONSTRAINT_VIOLATED`), kèm chi tiết sau dấu `:` (ví dụ `CONSTRAINT_VIOLATED: A must be left of C`). Pipeline đếm theo mã, nên không đổi tên mã giữa chừng.
 - Định dạng lưu: JSONL, mỗi dòng một lượt: `task_id`, `seed`, `sample_idx`, `prompt`, `model`, `temperature`, `response`, `verdict`, `reason`, `verifier_version`.
 
 **Hiệp không chờ env/verifier:** ở 15–45' viết pipeline dựa trên stub đúng contract (`reset` trả đề giả, `verify` luôn `FAIL: STUB`), đến 45' chỉ cần thay import bằng code thật.
