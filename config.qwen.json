@@ -1,0 +1,16 @@
+{
+  "backend": "transformers",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "generation_seed": 1900,
+  "batch_size": 1,
+  "constrain_answer_format": true,
+  "n": 5,
+  "m": 2,
+  "temperature": 0.9,
+  "seed_start": 0,
+  "N": 50,
+  "k": 4,
+  "max_tokens": 24,
+  "timeout_seconds": 120
+}

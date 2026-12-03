@@ -13,7 +13,7 @@
 
 ## Giới hạn
 
-- `[Điền sau khi chạy: pass rate thực tế, số task toàn PASS / toàn FAIL]`
+- Số liệu của lần chạy chính thức: xem [README](../README.md) và [thống kê](../data/stats.md).
 - Chỉ có 6 loại ràng buộc, tên người là chữ cái A–G, tối đa 7 người: không phủ câu đố có ngôn ngữ tự nhiên phức tạp hay nhiều thuộc tính (kiểu câu đố Einstein).
 - Ràng buộc được rút ngẫu nhiên, không chọn để đề có đúng một nghiệm; đề nhiều nghiệm thì dễ hơn. Có thể lọc theo `num_solutions` nếu cần đề khó.
 - Đề chỉ bằng tiếng Anh.

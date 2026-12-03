@@ -30,4 +30,7 @@
 
 ## So sánh verifier trên cùng dữ liệu thô
 
-Chưa so sánh vì lần chạy này chưa có verifier v1.
+- Verifier đối chiếu `v1`: 0/40 PASS.
+- Verifier hiện tại `v2`: 0/40 PASS.
+- PASS → FAIL: 0
+- FAIL → PASS: 0
